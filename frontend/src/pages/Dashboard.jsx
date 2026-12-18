@@ -1,0 +1,150 @@
+import { useNavigate } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { getCsrfToken } from '../csrf'
+
+function Dashboard({ setUser, user }) {
+    const navigate = useNavigate()
+    const [complaints, setComplaints] = useState([])
+    const [message, setMessage] = useState('')
+
+    useEffect(() => {
+        const fetchComplaints = async () => {
+            if (!user) {
+                setMessage('Please login again.')
+                return
+            }
+
+            try {
+                const response = await fetch(
+                    `http://localhost:5000/my-complaints/${user.id}`,
+                    {
+                        credentials: 'include'
+                    }
+                )
+
+                const data = await response.json()
+
+                if (response.ok) {
+                    setComplaints(data.complaints)
+                } else {
+                    setMessage('Unable to load complaints.')
+                }
+            } catch  {
+                setMessage('Unable to connect to server.')
+            }
+        }
+
+        fetchComplaints()
+    }, [user])
+
+    const handleLogout = async () => {
+        try {
+            const csrfToken = await getCsrfToken()
+
+            await fetch('http://localhost:5000/logout', {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'X-CSRFToken': csrfToken
+                }
+            })
+        }
+        catch  {
+            console.log('Unable to connect to logout server.')
+        } finally {
+            setUser(null)
+            sessionStorage.removeItem('user')
+            navigate('/login')
+        }
+    }
+
+    return (
+        <div className="dashboard-page">
+
+            <nav className="dashboard-navbar">
+                <h2>CampusConnect</h2>
+
+                <div>
+                    <span>Student Portal</span>
+                    <button onClick={handleLogout}>
+                        Logout
+                    </button>
+                </div>
+            </nav>
+
+
+            <div className="dashboard-content">
+
+                <div className="dashboard-welcome">
+                    <div>
+                        <span className="dashboard-eyebrow">STUDENT PORTAL</span>
+                        <h1>Welcome, {user?.full_name}!</h1>
+                        <p>Manage your campus complaints and stay updated.</p>
+                    </div>
+
+                    <div className="dashboard-actions">
+                        <button
+                            className="dashboard-button"
+                            onClick={() => navigate('/complaint')}
+                        >
+                            + Submit New Complaint
+                        </button>
+
+                        <button
+                            className="dashboard-button profile-button"
+                            onClick={() => navigate('/profile')}
+                        >
+                            My Profile
+                        </button>
+                    </div>
+                </div>
+
+                <div className="complaints-section">
+                    <h2>My Complaints</h2>
+
+                    {message && <p>{message}</p>}
+
+                    {complaints.length === 0 ? (
+                        <p>No complaints submitted yet.</p>
+                    ) : (
+                        complaints.map((complaint) => (
+                            <div className="complaint-card" key={complaint.id}>
+                                <h3 className="student-complaint-category">
+                                    <span className="student-category-icon">📋</span>
+                                    {complaint.category}
+                                </h3>
+                                <p className="student-complaint-description">
+                                    {complaint.description}
+                                </p>
+                                {complaint.image_path && (
+                                    <img
+                                        src={`http://localhost:5000/uploads/${complaint.image_path}`}
+                                        alt="Complaint"
+                                        className="student-complaint-image"
+                                    />
+                                )}
+                                <div className="student-status-row">
+                                    <strong>Status:</strong>
+                                    <span className={`complaint-status ${complaint.status === 'Pending'
+                                        ? 'status-pending'
+                                        : complaint.status === 'In Progress'
+                                            ? 'status-progress'
+                                            : 'status-resolved'
+                                        }`}>
+                                        {complaint.status}
+                                    </span>
+                                </div>
+                                <p className="student-complaint-meta">
+                                    <strong>Submitted:</strong> {complaint.created_at}
+                                </p>
+                            </div>
+                        ))
+                    )}
+                </div>
+            </div>
+
+        </div>
+    )
+}
+
+export default Dashboard
