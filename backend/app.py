@@ -1,6 +1,8 @@
 import os
-import sqlite3
 import uuid
+import psycopg
+from psycopg.rows import dict_row
+from dotenv import load_dotenv
 from functools import wraps
 
 from flask import Flask, jsonify, request, send_from_directory, session
@@ -11,7 +13,7 @@ from flask_wtf.csrf import CSRFProtect, generate_csrf
 from PIL import Image
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
-
+load_dotenv()
 
 app = Flask(__name__)
 secret_key = os.environ.get("CAMPUSCONNECT_SECRET_KEY")
@@ -44,11 +46,6 @@ def get_csrf_token():
         "csrf_token": generate_csrf()
     })
 
-DATABASE = os.path.join(
-    os.path.dirname(__file__),
-    "database",
-    "campusconnect.db"
-)
 
 UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), "uploads")
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
@@ -97,9 +94,10 @@ def is_valid_image(file):
 
 
 def get_db_connection():
-    conn = sqlite3.connect(DATABASE)
-    conn.row_factory = sqlite3.Row
-    return conn
+    return psycopg.connect(
+        os.getenv("DATABASE_URL"),
+        row_factory=dict_row
+    )
 
 def login_required(role=None):
     def decorator(func):
@@ -120,7 +118,7 @@ def login_required(role=None):
 
             try:
                 user = conn.execute(
-                    "SELECT id, role FROM users WHERE id = ?",
+                    "SELECT id, role FROM users WHERE id = %s",
                     (user_id,)
                 ).fetchone()
             finally:
@@ -188,7 +186,7 @@ def register():
         conn.execute(
             """INSERT INTO users
             (full_name, email, password_hash, role)
-            VALUES (?, ?, ?, ?)""",
+            VALUES (%s, %s, %s, %s)""",
             (full_name, email, password_hash, "student")
         )
 
@@ -196,7 +194,7 @@ def register():
 
         return jsonify({"message": "Student registered successfully!"}), 201
 
-    except sqlite3.IntegrityError:
+    except psycopg.errors.UniqueViolation:
         return jsonify({"error": "Email already registered"}), 409
 
     finally:
@@ -232,7 +230,7 @@ def login():
 
     try:
         user = conn.execute(
-            "SELECT * FROM users WHERE email = ?",
+            "SELECT * FROM users WHERE email = %s",
             (email,)
         ).fetchone()
 
@@ -315,7 +313,7 @@ def submit_complaint():
         conn = get_db_connection()
 
         user = conn.execute(
-            "SELECT id FROM users WHERE id = ? AND role = 'student'",
+            "SELECT id FROM users WHERE id = %s AND role = 'student'",
             (user_id,)
         ).fetchone()
 
@@ -337,14 +335,15 @@ def submit_complaint():
 
 
         cursor = conn.execute(
-        """INSERT INTO complaints
-        (user_id, category, description, image_path)
-        VALUES (?, ?, ?, ?)""",
-        (user_id, category, description, image_path)
-)
+            """INSERT INTO complaints
+            (user_id, category, description, image_path)
+            VALUES (%s, %s, %s, %s)
+            RETURNING id""",
+            (user_id, category, description, image_path)
+        )
 
+        complaint_id = cursor.fetchone()["id"]
         conn.commit()
-        complaint_id = cursor.lastrowid
 
         return jsonify({
             "message": "Complaint submitted successfully!",
@@ -392,7 +391,7 @@ def my_complaints(user_id):
         complaints = conn.execute(
             """SELECT id, category, description, image_path, status, created_at, updated_at
             FROM complaints
-            WHERE user_id = ?
+            WHERE user_id = %s
             ORDER BY created_at DESC""",
             (user_id,)
         ).fetchall()
@@ -412,7 +411,7 @@ def admin_complaints(admin_id):
 
     try:
         admin = conn.execute(
-            "SELECT id FROM users WHERE id = ? AND role = 'admin'",
+            "SELECT id FROM users WHERE id = %s AND role = 'admin'",
             (admin_id,)
         ).fetchone()
 
@@ -454,7 +453,7 @@ def create_admin():
             conn.execute(
                 """INSERT INTO users
                 (full_name, email, password_hash, role)
-                VALUES (?, ?, ?, ?)""",
+                VALUES (%s, %s, %s, %s)""",
                 (
                     "Campus Admin",
                     "admin@campusconnect.com",
@@ -489,7 +488,7 @@ def update_complaint_status(complaint_id):
 
     try:
         complaint = conn.execute(
-            "SELECT id FROM complaints WHERE id = ?",
+            "SELECT id FROM complaints WHERE id = %s",
             (complaint_id,)
         ).fetchone()
 
@@ -499,8 +498,8 @@ def update_complaint_status(complaint_id):
 
         conn.execute(
             """UPDATE complaints
-            SET status = ?, updated_at = CURRENT_TIMESTAMP
-            WHERE id = ?""",
+            SET status = %s, updated_at = CURRENT_TIMESTAMP
+            WHERE id = %s""",
             (new_status, complaint_id)
         )
 
@@ -530,20 +529,20 @@ def admin_dashboard(admin_id):
 
     try:
         total = conn.execute(
-            "SELECT COUNT(*) FROM complaints"
-        ).fetchone()[0]
+    "SELECT COUNT(*) AS total FROM complaints"
+).fetchone()["total"]
 
         pending = conn.execute(
-            "SELECT COUNT(*) FROM complaints WHERE status = 'Pending'"
-        ).fetchone()[0]
+    "SELECT COUNT(*) AS pending FROM complaints WHERE status = 'Pending'"
+).fetchone()["pending"]
 
         in_progress = conn.execute(
-            "SELECT COUNT(*) FROM complaints WHERE status = 'In Progress'"
-        ).fetchone()[0]
+    "SELECT COUNT(*) AS in_progress FROM complaints WHERE status = 'In Progress'"
+).fetchone()["in_progress"]
 
         resolved = conn.execute(
-            "SELECT COUNT(*) FROM complaints WHERE status = 'Resolved'"
-        ).fetchone()[0]
+    "SELECT COUNT(*) AS resolved FROM complaints WHERE status = 'Resolved'"
+).fetchone()["resolved"]
 
         return jsonify({
             "total_complaints": total,
@@ -584,7 +583,7 @@ def filter_complaints(admin_id, status):
 
     try:
         admin = conn.execute(
-            "SELECT id FROM users WHERE id = ? AND role = 'admin'",
+            "SELECT id FROM users WHERE id = %s AND role = 'admin'",
             (admin_id,)
         ).fetchone()
 
@@ -597,7 +596,7 @@ def filter_complaints(admin_id, status):
             complaints.status, complaints.created_at
             FROM complaints
             JOIN users ON complaints.user_id = users.id
-            WHERE complaints.status = ?
+            WHERE complaints.status = %s
             ORDER BY complaints.created_at DESC""",
             (status,)
         ).fetchall()

@@ -5,6 +5,7 @@ function AdminDashboard({ setUser, user }) {
     const navigate = useNavigate()
     const adminId = user.id
     const [complaints, setComplaints] = useState([])
+    const [loading, setLoading] = useState(true)
     const [counts, setCounts] = useState({})
     const [filter, setFilter] = useState('All')
     const [search, setSearch] = useState('')
@@ -38,6 +39,8 @@ function AdminDashboard({ setUser, user }) {
                 }
             } catch {
                 console.log('Unable to load admin dashboard.')
+            } finally {
+                setLoading(false)
             }
         }
 
@@ -194,7 +197,9 @@ function AdminDashboard({ setUser, user }) {
                     </button>
                 </div>
 
-                {complaints.length === 0 ? (
+                {loading ? (
+                    <p>Loading complaints...</p>
+                ) : complaints.length === 0 ? (
                     <p>No complaints found.</p>
                 ) : (
                     complaints

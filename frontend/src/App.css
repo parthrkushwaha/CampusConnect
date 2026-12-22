@@ -1667,3 +1667,11 @@
         font-size: 12px !important;
     }
 }
+html,
+body {
+    overflow-x: hidden;
+}
+
+body {
+    overflow-y: hidden;
+}

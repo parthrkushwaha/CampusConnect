@@ -55,15 +55,18 @@ function AppRoutes({ user, setUser }) {
     const navigate = useNavigate()
     const location = useLocation()
 
-    useEffect(() => {
-    if (!user && location.pathname !== '/') {
-        navigate('/', { replace: true })
-    }
-}, [location.pathname, navigate, user])
+    const [isRefresh] = useState(
+        () => performance.getEntriesByType('navigation')[0]?.type === 'reload'
+    )
 
-if (!user && location.pathname !== '/') {
-    return null
-}
+    const [refreshHandled, setRefreshHandled] = useState(false)
+
+    useEffect(() => {
+        if (isRefresh && !refreshHandled) {
+            setRefreshHandled(true)
+            navigate('/', { replace: true })
+        }
+    }, [isRefresh, refreshHandled, navigate])
 
     return (
         <Routes>
@@ -80,7 +83,7 @@ if (!user && location.pathname !== '/') {
                 path="/dashboard"
                 element={
                     <ProtectedRoute user={user} role="student">
-                      <Dashboard setUser={setUser} user={user} />
+                        <Dashboard setUser={setUser} user={user} />
                     </ProtectedRoute>
                 }
             />
