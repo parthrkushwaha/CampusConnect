@@ -41,7 +41,10 @@ CORS(
     ],
     supports_credentials=True
 )
+app.config["WTF_CSRF_SSL_STRICT"] = False
+
 csrf = CSRFProtect(app)
+
 
 @app.route("/csrf-token", methods=["GET"])
 def get_csrf_token():
