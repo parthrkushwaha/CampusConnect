@@ -29,7 +29,7 @@ function Dashboard({ setUser, user }) {
                 } else {
                     setMessage('Unable to load complaints.')
                 }
-            } catch  {
+            } catch {
                 setMessage('Unable to connect to server.')
             }
         }
@@ -49,7 +49,7 @@ function Dashboard({ setUser, user }) {
                 }
             })
         }
-        catch  {
+        catch {
             console.log('Unable to connect to logout server.')
         } finally {
             setUser(null)
@@ -135,7 +135,16 @@ function Dashboard({ setUser, user }) {
                                     </span>
                                 </div>
                                 <p className="student-complaint-meta">
-                                    <strong>Submitted:</strong> {complaint.created_at}
+                                    <strong>Submitted:</strong>{" "}
+                                    {new Date(complaint.created_at).toLocaleString("en-IN", {
+                                        timeZone: "Asia/Kolkata",
+                                        day: "2-digit",
+                                        month: "short",
+                                        year: "numeric",
+                                        hour: "2-digit",
+                                        minute: "2-digit",
+                                        hour12: true
+                                    })}
                                 </p>
                             </div>
                         ))
