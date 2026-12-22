@@ -13,7 +13,7 @@ function Complaint({ user }) {
     useEffect(() => {
         const fetchCategories = async () => {
             try {
-                const response = await fetch('http://localhost:5000/categories')
+                const response = await fetch('https://campusconnect-backend-zl93.onrender.com/categories')
                 const data = await response.json()
 
                 if (response.ok) {
@@ -47,7 +47,7 @@ function Complaint({ user }) {
                 formData.append('image', image)
             }
 
-            const response = await fetch('http://localhost:5000/complaints', {
+            const response = await fetch('https://campusconnect-backend-zl93.onrender.com/complaints', {
                 method: 'POST',
                 credentials: 'include',
                 headers: {

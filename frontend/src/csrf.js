@@ -1,5 +1,5 @@
 export const getCsrfToken = async () => {
-    const response = await fetch('http://localhost:5000/csrf-token', {
+    const response = await fetch('https://campusconnect-backend-zl93.onrender.com/csrf-token', {
         credentials: 'include'
     })
 

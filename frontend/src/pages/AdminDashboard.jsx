@@ -13,7 +13,7 @@ function AdminDashboard({ setUser, user }) {
         const fetchDashboardData = async () => {
             try {
                 const complaintsResponse = await fetch(
-                    `http://localhost:5000/admin/complaints/${adminId}`,
+                    `https://campusconnect-backend-zl93.onrender.com/admin/complaints/${adminId}`,
                     {
                         credentials: 'include'
                     }
@@ -26,7 +26,7 @@ function AdminDashboard({ setUser, user }) {
                 }
 
                 const countsResponse = await fetch(
-                    `http://localhost:5000/admin/dashboard/${adminId}`,
+                    `https://campusconnect-backend-zl93.onrender.com/admin/dashboard/${adminId}`,
                     {
                         credentials: 'include'
                     }
@@ -51,7 +51,7 @@ function AdminDashboard({ setUser, user }) {
         try {
             const csrfToken = await getCsrfToken()
             const response = await fetch(
-                `http://localhost:5000/admin/update-status/${complaintId}`,
+                `https://campusconnect-backend-zl93.onrender.com/admin/update-status/${complaintId}`,
                 {
                     method: 'PUT',
                     credentials: 'include',
@@ -76,7 +76,7 @@ function AdminDashboard({ setUser, user }) {
                     )
                 )
                 const countsResponse = await fetch(
-                    `http://localhost:5000/admin/dashboard/${adminId}`
+                    `https://campusconnect-backend-zl93.onrender.com/admin/dashboard/${adminId}`
                 )
 
                 const countsData = await countsResponse.json()
@@ -96,7 +96,7 @@ function AdminDashboard({ setUser, user }) {
         try {
             const csrfToken = await getCsrfToken()
 
-            await fetch('http://localhost:5000/logout', {
+            await fetch('https://campusconnect-backend-zl93.onrender.com/logout', {
                 method: 'POST',
                 credentials: 'include',
                 headers: {
@@ -227,7 +227,7 @@ function AdminDashboard({ setUser, user }) {
                                 </p>
                                 {complaint.image_path && (
                                     <img
-                                        src={`http://localhost:5000/uploads/${complaint.image_path}`}
+                                        src={`https://campusconnect-backend-zl93.onrender.com/uploads/${complaint.image_path}`}
                                         alt="Complaint"
                                         className="admin-complaint-image"
                                     />

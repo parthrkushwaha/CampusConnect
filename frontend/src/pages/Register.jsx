@@ -20,7 +20,7 @@ function Register({ setUser }) {
         try {
             const csrfToken = await getCsrfToken()
 
-            const response = await fetch('http://localhost:5000/register', {
+            const response = await fetch('https://campusconnect-backend-zl93.onrender.com/register', {
                 method: 'POST',
                 credentials: 'include',
                 headers: {
@@ -46,7 +46,7 @@ function Register({ setUser }) {
                 return
             }
 
-            const loginResponse = await fetch('http://localhost:5000/login', {
+            const loginResponse = await fetch('https://campusconnect-backend-zl93.onrender.com/login', {
                 method: 'POST',
                 credentials: 'include',
                 headers: {

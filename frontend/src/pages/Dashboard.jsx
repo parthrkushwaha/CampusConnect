@@ -16,7 +16,7 @@ function Dashboard({ setUser, user }) {
 
             try {
                 const response = await fetch(
-                    `http://localhost:5000/my-complaints/${user.id}`,
+                    `https://campusconnect-backend-zl93.onrender.com/my-complaints/${user.id}`,
                     {
                         credentials: 'include'
                     }
@@ -41,7 +41,7 @@ function Dashboard({ setUser, user }) {
         try {
             const csrfToken = await getCsrfToken()
 
-            await fetch('http://localhost:5000/logout', {
+            await fetch('https://campusconnect-backend-zl93.onrender.com/logout', {
                 method: 'POST',
                 credentials: 'include',
                 headers: {
@@ -118,7 +118,7 @@ function Dashboard({ setUser, user }) {
                                 </p>
                                 {complaint.image_path && (
                                     <img
-                                        src={`http://localhost:5000/uploads/${complaint.image_path}`}
+                                        src={`https://campusconnect-backend-zl93.onrender.com/uploads/${complaint.image_path}`}
                                         alt="Complaint"
                                         className="student-complaint-image"
                                     />
