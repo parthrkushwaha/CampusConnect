@@ -254,7 +254,16 @@ function AdminDashboard({ setUser, user }) {
                                     <option value="Resolved">Resolved</option>
                                 </select>
                                 <p className="admin-complaint-meta">
-                                    <strong>Submitted:</strong> {complaint.created_at}
+                                    <strong>Submitted:</strong>{" "}
+                                    {new Date(complaint.created_at).toLocaleString("en-IN", {
+                                        timeZone: "Asia/Kolkata",
+                                        day: "2-digit",
+                                        month: "short",
+                                        year: "numeric",
+                                        hour: "2-digit",
+                                        minute: "2-digit",
+                                        hour12: true
+                                    })}
                                 </p>
                             </div>
                         ))
