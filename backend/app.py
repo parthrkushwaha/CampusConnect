@@ -24,8 +24,8 @@ if not secret_key:
 app.secret_key = secret_key
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
-    SESSION_COOKIE_SAMESITE="Lax",
-    SESSION_COOKIE_SECURE=False,
+    SESSION_COOKIE_SAMESITE="None",
+    SESSION_COOKIE_SECURE=True,
     PERMANENT_SESSION_LIFETIME=1800
 )
 limiter = Limiter(
@@ -35,7 +35,10 @@ limiter = Limiter(
 )
 CORS(
     app,
-    origins=["http://localhost:5173"],
+    origins=[
+        "http://localhost:5173",
+        "https://campusconnect.netlify.app"
+    ],
     supports_credentials=True
 )
 csrf = CSRFProtect(app)
