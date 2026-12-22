@@ -37,7 +37,7 @@ CORS(
     app,
     origins=[
         "http://localhost:5173",
-        "https://campusconnect.netlify.app"
+        "https://campusconnect-parth-demo.netlify.app"
     ],
     supports_credentials=True
 )
