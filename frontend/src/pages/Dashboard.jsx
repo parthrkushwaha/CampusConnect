@@ -37,6 +37,41 @@ function Dashboard({ setUser, user }) {
         fetchComplaints()
     }, [user])
 
+    const handleDelete = async (complaintId) => {
+        if (!window.confirm('Are you sure you want to delete this complaint?')) {
+            return
+        }
+
+        try {
+            const csrfToken = await getCsrfToken()
+
+            const response = await fetch(
+                `https://campusconnect-backend-zl93.onrender.com/complaints/${complaintId}`,
+                {
+                    method: 'DELETE',
+                    credentials: 'include',
+                    headers: {
+                        'X-CSRFToken': csrfToken
+                    }
+                }
+            )
+
+            const data = await response.json()
+
+            if (response.ok) {
+                setComplaints(prev =>
+                    prev.filter(complaint => complaint.id !== complaintId)
+                )
+                setMessage('Complaint deleted successfully!')
+            } else {
+                setMessage(data.error || 'Unable to delete complaint.')
+            }
+
+        } catch {
+            setMessage('Unable to connect to server.')
+        }
+    }
+
     const handleLogout = async () => {
         try {
             const csrfToken = await getCsrfToken()
@@ -123,6 +158,16 @@ function Dashboard({ setUser, user }) {
                                         className="student-complaint-image"
                                     />
                                 )}
+
+                                {complaint.status === 'Pending' && (
+                                    <button
+                                        className="dashboard-button"
+                                        onClick={() => handleDelete(complaint.id)}
+                                    >
+                                        Delete Complaint
+                                    </button>
+                                )}
+
                                 <div className="student-status-row">
                                     <strong>Status:</strong>
                                     <span className={`complaint-status ${complaint.status === 'Pending'

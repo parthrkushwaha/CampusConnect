@@ -528,6 +528,105 @@ def update_complaint_status(complaint_id):
     finally:
         conn.close()
 
+@app.route("/complaints/<int:complaint_id>", methods=["DELETE"])
+@login_required("student")
+def delete_student_complaint(complaint_id):
+
+    user_id = session["user_id"]
+
+    conn = get_db_connection()
+
+    try:
+        complaint = conn.execute(
+            """
+            DELETE FROM complaints
+            WHERE id = %s
+            AND user_id = %s
+            AND status = 'Pending'
+            RETURNING image_path
+            """,
+            (complaint_id, user_id)
+        ).fetchone()
+
+        if complaint is None:
+            conn.rollback()
+            return jsonify({
+                "error": "Pending complaint not found"
+            }), 404
+
+        conn.commit()
+
+        image_path = complaint["image_path"]
+
+        if image_path:
+            image_file = os.path.join(
+                app.config["UPLOAD_FOLDER"],
+                image_path
+            )
+
+            if os.path.exists(image_file):
+                os.remove(image_file)
+
+        return jsonify({
+            "message": "Complaint deleted successfully"
+        }), 200
+
+    except Exception as e:
+        conn.rollback()
+        print("Student complaint delete error:", e)
+        return jsonify({"error": "Unable to delete complaint"}), 500
+
+    finally:
+        conn.close()
+
+
+@app.route("/admin/complaints/<int:complaint_id>", methods=["DELETE"])
+@login_required("admin")
+def delete_admin_complaint(complaint_id):
+
+    conn = get_db_connection()
+
+    try:
+        complaint = conn.execute(
+            """
+            DELETE FROM complaints
+            WHERE id = %s
+            RETURNING image_path
+            """,
+            (complaint_id,)
+        ).fetchone()
+
+        if complaint is None:
+            conn.rollback()
+            return jsonify({
+                "error": "Complaint not found"
+            }), 404
+
+        conn.commit()
+
+        image_path = complaint["image_path"]
+
+        if image_path:
+            image_file = os.path.join(
+                app.config["UPLOAD_FOLDER"],
+                image_path
+            )
+
+            if os.path.exists(image_file):
+                os.remove(image_file)
+
+        return jsonify({
+            "message": "Complaint deleted successfully"
+        }), 200
+
+    except Exception as e:
+        conn.rollback()
+        print("Admin complaint delete error:", e)
+        return jsonify({"error": "Unable to delete complaint"}), 500
+
+    finally:
+        conn.close()
+
 @app.route("/admin/dashboard/<int:admin_id>", methods=["GET"])
 @login_required("admin")
 def admin_dashboard(admin_id):
