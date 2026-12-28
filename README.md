@@ -1,4 +1,4 @@
-\# CampusConnect – Smart Campus Complaint \& Facility Management System
+# CampusConnect – Smart Campus Complaint & Facility Management System
 
 🌐 **Live Demo:** https://campusconnect-parth-demo.netlify.app
 
