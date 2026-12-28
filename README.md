@@ -107,44 +107,25 @@ CampusConnect is a web-based application designed to simplify campus complaint m
 ```text
 
 CampusConnect/
-
 │
-
 ├── backend/
-
 │   ├── app.py
-
 │   └── requirements.txt
-
 │
-
 ├── frontend/
-
 │   ├── public/
-
 │   ├── src/
-
 │   │   ├── pages/
-
 │   │   ├── App.jsx
-
 │   │   ├── App.css
-
 │   │   ├── index.css
-
 │   │   └── csrf.js
-
 │   ├── package.json
-
 │   └── vite.config.js
-
 │
-
 ├── .gitignore
-
 ├── README.md
 
-└── requirements.txt
 
 ```
 
