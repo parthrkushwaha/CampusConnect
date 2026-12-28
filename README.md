@@ -11,6 +11,9 @@ CampusConnect is a web-based application designed to simplify campus complaint m
 
 ![Student Dashboard](Screenshot%202026-12-28%20204803.png)
 
+### Submit Complaint
+
+![Submit Complaint](submit-complaint.png)
 
 \## Features
 
