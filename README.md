@@ -86,7 +86,7 @@ CampusConnect is a web-based application designed to simplify campus complaint m
 
 \### Database
 
-\- SQLite
+\- PostgreSQL (Neon)
 
 
 
