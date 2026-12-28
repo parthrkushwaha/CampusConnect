@@ -144,182 +144,94 @@ CampusConnect/
 
 
 
-\## Installation and Setup
+## Installation and Setup
 
-
-
-\### 1. Clone the Repository
-
-
+### 1. Clone the Repository
 
 ```bash
-
 git clone https://github.com/parthrkushwaha/CampusConnect.git
-
 cd CampusConnect
-
 ```
 
-
-
-\### 2. Backend Setup
-
-
+### 2. Backend Setup
 
 Create and activate a virtual environment:
 
-
-
 ```bash
-
 python -m venv venv
-
 ```
-
-
 
 Windows PowerShell:
 
-
-
 ```powershell
-
-.\\venv\\Scripts\\Activate.ps1
-
+.\venv\Scripts\Activate.ps1
 ```
-
-
 
 Install backend dependencies:
 
-
-
 ```bash
-
 pip install -r backend/requirements.txt
-
 ```
-
-
 
 Set the secret key:
 
-
-
 ```powershell
-
-$env:CAMPUSCONNECT\_SECRET\_KEY = (python -c "import secrets; print(secrets.token\_hex(32))")
-
+$env:CAMPUSCONNECT_SECRET_KEY = (python -c "import secrets; print(secrets.token_hex(32))")
 ```
-
-
 
 Set the initial admin password if creating a new database:
 
-
-
 ```powershell
-
-$env:CAMPUSCONNECT\_ADMIN\_PASSWORD = "your-secure-password"
-
+$env:CAMPUSCONNECT_ADMIN_PASSWORD = "your-secure-password"
 ```
-
-
 
 Start the backend:
 
-
-
-```powershell
-
+```bash
 python backend/app.py
-
 ```
 
+Backend runs at `http://localhost:5000`.
 
-
-Backend runs at:
-
-
-
-`http://localhost:5000`
-
-
-
-\### 3. Frontend Setup
-
-
+### 3. Frontend Setup
 
 Open a separate terminal:
 
-
-
 ```bash
-
 cd frontend
-
 npm install
-
 npm run dev
-
 ```
 
+Frontend runs at `http://localhost:5173`.
 
+## Security Features
 
-Frontend runs at:
+- Password hashing
+- Session-based authentication
+- Role-based access control
+- CSRF protection
+- Rate limiting
+- Input validation
+- Secure image upload validation
+- File size restrictions
+- Protected complaint and admin routes
 
+## Author
 
-
-`http://localhost:5173`
-
-
-
-\## Security Features
-
-
-
-\- Password hashing
-
-\- Session-based authentication
-
-\- Role-based access control
-
-\- CSRF protection
-
-\- Rate limiting
-
-\- Input validation
-
-\- Secure image upload validation
-
-\- File size restrictions
-
-\- Protected complaint and admin routes
-
-
-
-\## Author
-
-
-
-\*\*Parth Ramakant Kushwaha\*\*
-
-
+**Parth Ramakant Kushwaha**
 
 MSc IT Student | Aspiring Developer
 
-
-
 Mumbai, Maharashtra, India
 
+GitHub: [parthrkushwaha](https://github.com/parthrkushwaha)
 
+LinkedIn: [parthkushwaha](https://www.linkedin.com/in/parthkushwaha/)
 
-GitHub: \[parthrkushwaha](https://github.com/parthrkushwaha)
+---
 
-
-
-LinkedIn: \[parthkushwaha](https://www.linkedin.com/in/parthkushwaha/)
-
+*CampusConnect – Making campus complaint management simpler and more organized.*
 
 
 \---
