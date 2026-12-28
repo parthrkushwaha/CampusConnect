@@ -13,7 +13,7 @@ CampusConnect is a web-based application designed to simplify campus complaint m
 
 ### Submit Complaint
 
-![Submit Complaint](submit-complaint.png)
+![Submit Complaint](submit-complaint.png.png)
 
 \## Features
 
